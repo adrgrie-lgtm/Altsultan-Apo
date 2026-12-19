@@ -1,0 +1,723 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#231204" />
+<title>ALSULTAN Bestell-App – Frische Backwaren für Gastronomie & Handel</title>
+<style>
+  :root{
+    --bg:#F7EFE3; --surface:#FFFDF9; --ink:#231204; --muted:#7A6A58;
+    --brand:#B4531F; --brand-dark:#8F4117; --gold:#D9A441; --green:#2E7D4F;
+    --line:#E8DCC8; --soft:#F4E7D4; --dark:#231204; --cream:#FFF6E8;
+    --radius:16px; --shadow:0 10px 26px rgba(35,18,4,.10); --shadow-lg:0 18px 40px rgba(35,18,4,.16);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;min-height:100vh;display:flex;flex-direction:column}
+  button{font:inherit}
+  .container{width:min(1060px,100% - 32px);margin-inline:auto}
+
+  header{position:sticky;top:0;z-index:50;background:var(--dark);color:var(--cream);box-shadow:var(--shadow)}
+  .head-in{display:flex;align-items:center;gap:14px;padding:14px 0}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.05rem;color:var(--cream);text-decoration:none}
+  .logo-mark{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,var(--gold),var(--brand));display:grid;place-items:center;flex:none}
+  .logo small{display:block;font-size:.68rem;font-weight:600;color:#CBB59A}
+  .tabs{display:flex;gap:6px;margin-left:auto}
+  .tab-btn{border:1px solid rgba(255,246,232,.22);background:transparent;color:var(--cream);padding:9px 15px;border-radius:999px;font-weight:700;font-size:.88rem;cursor:pointer;display:flex;align-items:center;gap:8px;transition:background .2s,border-color .2s}
+  .tab-btn:hover{background:rgba(255,246,232,.12)}
+  .tab-btn.active{background:var(--cream);color:var(--ink);border-color:var(--cream)}
+  .badge{background:var(--gold);color:#231204;border-radius:999px;min-width:22px;height:22px;display:none;place-items:center;font-size:.72rem;font-weight:800;padding:0 6px}
+  .badge.show{display:grid}
+
+  main{flex:1;padding:28px 0 80px}
+  .view{display:none}
+  .view.active{display:block}
+  h1{font-size:1.55rem;line-height:1.2;margin-bottom:6px}
+  h2{font-size:1.2rem;margin:26px 0 12px}
+  .sub{color:var(--muted);font-size:.95rem;margin-bottom:22px}
+  .search{width:100%;max-width:420px;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;font-size:.95rem;background:var(--surface);margin-bottom:8px}
+  .search:focus,input:focus,select:focus,textarea:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px rgba(180,83,31,.13)}
+
+  .cat-title{font-size:.8rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--brand-dark);margin:22px 0 10px}
+  .products{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px;display:flex;flex-direction:column;gap:10px;box-shadow:var(--shadow)}
+  .card h3{font-size:1rem}
+  .card p{font-size:.85rem;color:var(--muted);flex:1}
+  .stepper{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:999px;overflow:hidden;background:#fff;width:max-content}
+  .stepper button{width:38px;height:38px;border:none;background:transparent;font-size:1.15rem;cursor:pointer;color:var(--brand);font-weight:800}
+  .stepper button:hover{background:var(--soft)}
+  .stepper input{width:54px;text-align:center;border:none;font-weight:700;background:transparent;font-size:.95rem}
+  .card .in-cart{font-size:.78rem;font-weight:800;color:var(--green)}
+
+  .cart-wrap{display:grid;grid-template-columns:1.2fr .8fr;gap:28px;align-items:start}
+  .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow)}
+  .cart-items{display:grid;gap:10px;margin-bottom:14px}
+  .cart-item{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+  .cart-item .nm{flex:1;font-weight:700;font-size:.92rem}
+  .cart-item input{width:60px;padding:7px;text-align:center;border:1.5px solid var(--line);border-radius:8px;font-weight:700}
+  .cart-item .rm{border:none;background:#FBE4E0;color:#B3261E;width:30px;height:30px;border-radius:8px;cursor:pointer;font-weight:800}
+  .cart-empty{border:1.5px dashed var(--line);border-radius:12px;padding:18px;text-align:center;color:var(--muted);font-size:.9rem}
+  .cart-total{display:flex;justify-content:space-between;font-weight:800;border-top:1px solid var(--line);padding-top:12px;margin-bottom:18px}
+
+  form{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+  .field{display:flex;flex-direction:column;gap:6px}
+  .full{grid-column:1/-1}
+  label{font-size:.83rem;font-weight:700}
+  .req{color:var(--brand)}
+  input[type=text],input[type=tel],input[type=email],select,textarea{border:1.5px solid var(--line);border-radius:12px;padding:12px 13px;font-size:.94rem;font-family:inherit;background:#fff;width:100%}
+  textarea{resize:vertical;min-height:88px}
+  .checkbox{display:flex;gap:10px;align-items:flex-start;font-size:.85rem;color:var(--muted)}
+  .checkbox input{width:18px;height:18px;margin-top:2px;accent-color:var(--brand);flex:none}
+  .actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .btn{border:none;background:var(--ink);color:var(--cream);border-radius:999px;padding:13px 22px;font-weight:700;font-size:.93rem;cursor:pointer;transition:background .2s}
+  .btn:hover{background:var(--brand)}
+  .btn.ghost{background:transparent;border:1.5px solid var(--ink);color:var(--ink)}
+  .btn.ghost:hover{background:var(--soft)}
+  .btn:disabled{opacity:.6;cursor:default}
+  .hint{font-size:.8rem;color:var(--muted)}
+  .success{display:none;background:#E9F7EE;border:1px solid #9BD8B0;color:#14532D;border-radius:12px;padding:18px 20px;font-size:.93rem;margin-top:14px}
+  .success.show{display:block}
+  .success b{display:block;margin-bottom:5px;font-size:1.02rem}
+  .success ul{margin:8px 0 0;padding-left:20px}
+
+  .hist-item{border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:12px;background:var(--surface);box-shadow:var(--shadow)}
+  .hist-item .h-top{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+  .hist-item h3{font-size:1rem}
+  .hist-item .h-date{font-size:.8rem;color:var(--muted);font-weight:700}
+  .hist-item ul{margin:6px 0 10px;padding-left:20px;font-size:.9rem}
+  .hist-empty{border:1.5px dashed var(--line);border-radius:12px;padding:22px;text-align:center;color:var(--muted)}
+
+  footer{background:var(--dark);color:#CBB59A;font-size:.8rem;padding:18px 0;text-align:center;margin-top:auto}
+  .toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,80px);background:var(--dark);color:var(--cream);padding:13px 22px;border-radius:999px;font-size:.9rem;font-weight:700;box-shadow:var(--shadow-lg);opacity:0;transition:transform .3s,opacity .3s;z-index:99;pointer-events:none;max-width:90vw;text-align:center}
+  .toast.show{transform:translate(-50%,0);opacity:1}
+
+  @media (max-width:860px){.cart-wrap{grid-template-columns:1fr}form{grid-template-columns:1fr}}
+  @media (max-width:640px){
+    .head-in{flex-wrap:wrap}
+    .tabs{width:100%;margin-left:0}
+    .tab-btn{flex:1;justify-content:center;padding:9px 8px;font-size:.8rem}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container head-in">
+    <a class="logo" href="#" id="logoHome" aria-label="Zum Sortiment">
+      <span class="logo-mark"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFF6E8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 5 0 0 1 16 0v3a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3z"/><path d="M8 12v-1M12 12v-2M16 12v-1"/></svg></span>
+      <span>ALSULTAN<small>Bestell-App</small></span>
+    </a>
+    <nav class="tabs" aria-label="App-Bereiche">
+      <button class="tab-btn active" data-view="sortiment" type="button">Sortiment</button>
+      <button class="tab-btn" data-view="warenkorb" type="button">Warenkorb <span class="badge" id="cartBadge">0</span></button>
+      <button class="tab-btn" data-view="bestellungen" type="button">Meine Bestellungen</button>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+  <!-- SORTIMENT -->
+  <section class="view active" id="view-sortiment" aria-label="Sortiment">
+    <h1>Frische Backwaren bestellen</h1>
+    <p class="sub">Mengen auswählen, Warenkorb prüfen und absenden – Ihre Bestellung geht direkt an ALSULTAN. Sie erhalten eine Bestätigung per E-Mail.</p>
+    <input class="search" id="search" type="text" placeholder="Produkt suchen – z. B. Fladenbrot, Maruk …" autocomplete="off" aria-label="Produkt suchen" />
+    <div id="catalog"></div>
+  </section>
+
+  <!-- WARENKORB / BESTELLUNG -->
+  <section class="view" id="view-warenkorb" aria-label="Warenkorb und Bestellung">
+    <h1>Warenkorb &amp; Bestellung</h1>
+    <p class="sub">Prüfen Sie Ihre Auswahl, ergänzen Sie Lieferung und Kontaktdaten und senden Sie die Bestellung ab.</p>
+    <div class="cart-wrap">
+      <div class="panel">
+        <h2 style="margin-top:0">Ihre Auswahl</h2>
+        <div class="cart-items" id="cartItems"></div>
+        <div class="cart-total"><span>Gesamt</span><span id="cartTotal">0 Einheiten</span></div>
+
+        <h2>Lieferung</h2>
+        <form id="orderForm" action="https://formsubmit.co/alszltanggesundesbacken@gmail.com" method="POST" accept-charset="UTF-8">
+          <input type="hidden" name="_subject" id="fsSubject" value="Neue Bestellung (App)" />
+          <input type="hidden" name="_template" value="table" />
+          <input type="hidden" name="_replyto" id="fsReplyto" value="" />
+          <input type="hidden" name="_autoresponse" value="Vielen Dank für Ihre Bestellung über die ALSULTAN Bestell-App! Wir haben Ihre Bestellung erhalten und bestätigen sie inklusive Preis innerhalb von 24 Stunden. Bei Fragen erreichen Sie uns unter +49 355 49437421 oder alszltanggesundesbacken@gmail.com." />
+          <input type="hidden" name="produkte" id="fsProdukte" value="" />
+          <input type="hidden" name="gesamt" id="fsGesamt" value="" />
+          <input type="hidden" name="_next" id="fsNext" value="" />
+          <input type="text" name="_honey" style="position:absolute;left:-9999px" tabindex="-1" autocomplete="off" aria-hidden="true" />
+          <div class="field">
+            <label for="firma">Name des Restaurants / Betriebs <span class="req">*</span></label>
+            <input type="text" id="firma" name="firma" required placeholder="z. B. Bistro El-Mina" />
+          </div>
+          <div class="field">
+            <label for="ansprechpartner">Ansprechpartner <span class="req">*</span></label>
+            <input type="text" id="ansprechpartner" name="ansprechpartner" required placeholder="Vor- und Nachname" />
+          </div>
+          <div class="field">
+            <label for="telefon">Telefonnummer <span class="req">*</span></label>
+            <input type="tel" id="telefon" name="telefon" required placeholder="+49 …" />
+          </div>
+          <div class="field">
+            <label for="email">E-Mail-Adresse <span class="req">*</span></label>
+            <input type="email" id="email" name="email" required placeholder="name@beispiel.de" />
+          </div>
+          <div class="field full">
+            <label for="adresse">Adresse des Betriebs <span class="req">*</span></label>
+            <input type="text" id="adresse" name="adresse" required placeholder="Straße, PLZ Ort" />
+          </div>
+          <div class="field full checkbox">
+            <input type="checkbox" id="abweichend" name="abweichend" />
+            <label for="abweichend">Lieferadresse weicht von der Betriebsadresse ab</label>
+          </div>
+          <div class="field full" id="lieferField" style="display:none">
+            <label for="lieferadresse">Lieferadresse <span class="req">*</span></label>
+            <input type="text" id="lieferadresse" name="lieferadresse" placeholder="Straße, PLZ Ort" />
+          </div>
+          <div class="field">
+            <label for="rhythmus">Lieferrhythmus</label>
+            <select id="rhythmus" name="rhythmus">
+              <option>Täglich</option>
+              <option>2–3× pro Woche</option>
+              <option>Wöchentlich</option>
+              <option>Einmalig</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="lieferzeit">Wunschlieferzeit</label>
+            <select id="lieferzeit" name="lieferzeit">
+              <option>05:00 – 07:00 Uhr</option>
+              <option>07:00 – 09:00 Uhr</option>
+              <option>09:00 – 11:00 Uhr</option>
+              <option>Flexibel</option>
+            </select>
+          </div>
+          <div class="field full">
+            <label for="nachricht">Nachricht</label>
+            <textarea id="nachricht" name="nachricht" placeholder="Hinweise zur Lieferung oder Sonderwünsche …"></textarea>
+          </div>
+          <div class="checkbox full">
+            <input type="checkbox" id="datenschutz" name="datenschutz" value="Ja, zugestimmt" required />
+            <label for="datenschutz">Ich stimme zu, dass meine Daten zur Bearbeitung meiner Bestellung verarbeitet werden. <span class="req">*</span></label>
+          </div>
+          <div class="actions full">
+            <button class="btn" type="submit" id="submitBtn">Bestellung absenden</button>
+            <button class="btn ghost" type="button" id="mailtoBtn">Per E-Mail öffnen</button>
+            <button class="btn ghost" type="button" id="copyBtn">Bestellung kopieren</button>
+          </div>
+          <p class="hint full">Ihre Bestellung geht direkt an ALSULTAN. Sie erhalten eine Bestätigungs-E-Mail und Ihr Angebot inklusive Preis innerhalb von 24 Stunden. Ihre Kontaktdaten werden lokal auf Ihrem Gerät gespeichert und beim nächsten Mal automatisch eingetragen.</p>
+          <div class="success full" id="successBox" role="status" aria-live="polite"></div>
+        </form>
+      </div>
+
+      <aside class="panel" aria-live="polite">
+        <h2 style="margin-top:0">Schnellübersicht</h2>
+        <div id="miniCart"></div>
+        <p class="hint">Mengen können Sie hier und im Sortiment ändern – alles bleibt synchron gespeichert.</p>
+      </aside>
+    </div>
+  </section>
+
+  <!-- MEINE BESTELLUNGEN -->
+  <section class="view" id="view-bestellungen" aria-label="Meine Bestellungen">
+    <h1>Meine Bestellungen</h1>
+    <p class="sub">Ihre zuletzt über diese App gesendeten Bestellungen – mit einem Klick wiederholbar. Die Liste liegt lokal auf Ihrem Gerät.</p>
+    <div id="history"></div>
+  </section>
+</main>
+
+<footer>© 2026 ALSULTAN GmbH · Bestell-App · Am Technologiepark 1, 03099 Kolkwitz · +49 355 49437421</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  var PRODUCTS = [
+  {
+    "id": "fladenbrot",
+    "name": "Fladenbrot",
+    "desc": "Traditionell auf Stein gebacken, ideal für Döner, Schawarma und mediterrane Küche.",
+    "cat": "Brote",
+    "svg": "<svg width=\"92\" height=\"92\" viewBox=\"0 0 96 96\"><ellipse cx=\"48\" cy=\"50\" rx=\"35\" ry=\"27\" fill=\"url(#gBread)\"/><ellipse cx=\"48\" cy=\"50\" rx=\"27\" ry=\"20\" fill=\"#E9B96B\" opacity=\".55\"/><g fill=\"#FFF3D6\"><circle cx=\"38\" cy=\"42\" r=\"2.1\"/><circle cx=\"52\" cy=\"38\" r=\"2.1\"/><circle cx=\"60\" cy=\"48\" r=\"2.1\"/><circle cx=\"44\" cy=\"56\" r=\"2.1\"/><circle cx=\"56\" cy=\"60\" r=\"2.1\"/><circle cx=\"33\" cy=\"52\" r=\"2.1\"/><circle cx=\"49\" cy=\"47\" r=\"2.1\"/></g><path d=\"M28 46q20-12 40 0M30 58q18 10 36 0\" stroke=\"#A8641F\" stroke-width=\"2\" fill=\"none\" opacity=\".5\" stroke-linecap=\"round\"/></svg>"
+  },
+  {
+    "id": "tanurbrot",
+    "name": "Tanurbrot",
+    "desc": "Dünnes, aromatisches Fladenbrot nach traditionellem Familienrezept.",
+    "cat": "Brote",
+    "svg": "<svg width=\"92\" height=\"92\" viewBox=\"0 0 96 96\"><ellipse cx=\"44\" cy=\"54\" rx=\"34\" ry=\"20\" fill=\"url(#gBread)\" transform=\"rotate(-8 44 54)\"/><ellipse cx=\"54\" cy=\"44\" rx=\"30\" ry=\"15\" fill=\"url(#gBun)\" transform=\"rotate(10 54 44)\" opacity=\".92\"/><g fill=\"#FFF3D6\"><circle cx=\"46\" cy=\"40\" r=\"1.9\"/><circle cx=\"60\" cy=\"46\" r=\"1.9\"/><circle cx=\"38\" cy=\"52\" r=\"1.9\"/></g></svg>"
+  },
+  {
+    "id": "panierbrot",
+    "name": "Panierbrot",
+    "desc": "Knusprig außen, weich innen, vielseitig einsetzbar in der Gastronomie.",
+    "cat": "Brote",
+    "svg": "<svg width=\"92\" height=\"92\" viewBox=\"0 0 96 96\"><path d=\"M18 62c0-16 13-26 30-26s30 10 30 26c0 6-5 10-11 10H29c-6 0-11-4-11-10z\" fill=\"url(#gBread)\"/><path d=\"M32 44q4-6 8 0M44 40q4-6 8 0M56 44q4-6 8 0\" stroke=\"#8F4A12\" stroke-width=\"2.6\" fill=\"none\" stroke-linecap=\"round\"/><ellipse cx=\"48\" cy=\"74\" rx=\"30\" ry=\"5\" fill=\"#000\" opacity=\".08\"/></svg>"
+  },
+  {
+    "id": "mashrubrot",
+    "name": "Mashrubrot (Sajjbrot)",
+    "desc": "Unsere Sajj-Spezialität, täglich frisch aus dem Ofen.",
+    "cat": "Brote",
+    "svg": "<svg width=\"92\" height=\"92\" viewBox=\"0 0 96 96\"><circle cx=\"48\" cy=\"48\" r=\"32\" fill=\"url(#gBread)\"/><g stroke=\"#A8641F\" stroke-width=\"1.8\" opacity=\".55\"><path d=\"M22 40h52M22 56h52M36 22v52M60 22v52\"/></g><g fill=\"#FFF3D6\"><circle cx=\"48\" cy=\"34\" r=\"2\"/><circle cx=\"40\" cy=\"48\" r=\"2\"/><circle cx=\"58\" cy=\"48\" r=\"2\"/><circle cx=\"48\" cy=\"62\" r=\"2\"/></g></svg>"
+  },
+  {
+    "id": "hamburger",
+    "name": "Hamburgerbrötchen",
+    "desc": "Mit oder ohne Sesam, in verschiedenen Packungsgrößen erhältlich.",
+    "cat": "Brötchen",
+    "svg": "<svg width=\"92\" height=\"92\" viewBox=\"0 0 96 96\"><path d=\"M20 52a28 22 0 0 1 56 0z\" fill=\"url(#gBun)\"/><rect x=\"18\" y=\"52\" width=\"60\" height=\"12\" rx=\"6\" fill=\"#C07A2A\"/><g fill=\"#FFF3D6\"><circle cx=\"36\" cy=\"40\" r=\"2\"/><circle cx=\"48\" cy=\"34\" r=\"2\"/><circle cx=\"60\" cy=\"40\" r=\"2\"/><circle cx=\"42\" cy=\"46\" r=\"2\"/><circle cx=\"55\" cy=\"46\" r=\"2\"/></g><ellipse cx=\"48\" cy=\"74\" rx=\"28\" ry=\"5\" fill=\"#000\" opacity=\".08\"/></svg>"
+  },
+  {
+    "id": "sandwich",
+    "name": "Sandwichbrötchen",
+    "desc": "Weich und zugleich stabil, perfekt für belegte Sandwiches und To-go.",
+    "cat": "Brötchen",
+    "svg": "<svg width=\"92\" height=\"92\" viewBox=\"0 0 96 96\"><rect x=\"14\" y=\"38\" width=\"68\" height=\"26\" rx=\"13\" fill=\"url(#gBun)\"/><path d=\"M20 51h56\" stroke=\"#B4741F\" stroke-width=\"2.4\" stroke-linecap=\"round\"/><g fill=\"#FFF3D6\"><circle cx=\"34\" cy=\"46\" r=\"1.9\"/><circle cx=\"48\" cy=\"44\" r=\"1.9\"/><circle cx=\"62\" cy=\"46\" r=\"1.9\"/></g><ellipse cx=\"48\" cy=\"74\" rx=\"30\" ry=\"5\" fill=\"#000\" opacity=\".08\"/></svg>"
+  },
+  {
+    "id": "mix",
+    "name": "Brötchen-Mix (flexibel)",
+    "desc": "Flexible Zusammenstellung aus unserem Brötchen-Sortiment nach Ihrem Bedarf.",
+    "cat": "Brötchen",
+    "svg": "<svg width=\"92\" height=\"92\" viewBox=\"0 0 96 96\"><circle cx=\"34\" cy=\"46\" r=\"17\" fill=\"url(#gBun)\"/><circle cx=\"62\" cy=\"46\" r=\"17\" fill=\"url(#gBread)\"/><circle cx=\"48\" cy=\"64\" r=\"17\" fill=\"url(#gBun)\"/><g fill=\"#FFF3D6\"><circle cx=\"30\" cy=\"42\" r=\"1.8\"/><circle cx=\"40\" cy=\"50\" r=\"1.8\"/><circle cx=\"58\" cy=\"42\" r=\"1.8\"/><circle cx=\"68\" cy=\"50\" r=\"1.8\"/><circle cx=\"44\" cy=\"62\" r=\"1.8\"/><circle cx=\"54\" cy=\"68\" r=\"1.8\"/></g></svg>"
+  },
+  {
+    "id": "maruk-dattel",
+    "name": "Maruk Dattel",
+    "desc": "Süße Dattelfüllung, handgerollt und täglich frisch.",
+    "cat": "Süßes & Sonstiges",
+    "svg": "<svg width=\"92\" height=\"92\" viewBox=\"0 0 96 96\"><circle cx=\"48\" cy=\"48\" r=\"30\" fill=\"url(#gPastry)\"/><path d=\"M48 26a22 22 0 0 1 0 44 16 16 0 0 1 0-32 10 10 0 0 1 0 20\" stroke=\"#96571A\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/><g fill=\"#5C2E0E\"><circle cx=\"48\" cy=\"48\" r=\"3.4\"/><circle cx=\"62\" cy=\"40\" r=\"2.4\"/><circle cx=\"36\" cy=\"58\" r=\"2.4\"/></g></svg>"
+  },
+  {
+    "id": "maruk-kokos",
+    "name": "Maruk Kokos",
+    "desc": "Kokosfüllung, locker und saftig im Biss.",
+    "cat": "Süßes & Sonstiges",
+    "svg": "<svg width=\"92\" height=\"92\" viewBox=\"0 0 96 96\"><circle cx=\"48\" cy=\"48\" r=\"30\" fill=\"url(#gPastry)\"/><path d=\"M48 26a22 22 0 0 1 0 44 16 16 0 0 1 0-32 10 10 0 0 1 0 20\" stroke=\"#96571A\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/><g fill=\"#FFF8EC\"><circle cx=\"42\" cy=\"40\" r=\"2.2\"/><circle cx=\"56\" cy=\"46\" r=\"2.2\"/><circle cx=\"46\" cy=\"58\" r=\"2.2\"/><circle cx=\"60\" cy=\"58\" r=\"1.8\"/></g></svg>"
+  },
+  {
+    "id": "maruk-kaese",
+    "name": "Maruk Käse",
+    "desc": "Würzige Käsefüllung, ideal als herzhafter Snack.",
+    "cat": "Süßes & Sonstiges",
+    "svg": "<svg width=\"92\" height=\"92\" viewBox=\"0 0 96 96\"><path d=\"M48 18 78 66a6 6 0 0 1-5 9H23a6 6 0 0 1-5-9z\" fill=\"url(#gPastry)\"/><path d=\"M38 58q10 8 20 0\" stroke=\"#F5D67B\" stroke-width=\"5\" fill=\"none\" stroke-linecap=\"round\"/><circle cx=\"48\" cy=\"44\" r=\"5\" fill=\"#F5D67B\"/></svg>"
+  },
+  {
+    "id": "sesamstangen",
+    "name": "Sesamstangen",
+    "desc": "Knusprige Stangen mit Sesamkruste, perfekt zum Dippen.",
+    "cat": "Süßes & Sonstiges",
+    "svg": "<svg width=\"92\" height=\"92\" viewBox=\"0 0 96 96\"><g transform=\"rotate(-18 48 48)\"><rect x=\"16\" y=\"30\" width=\"64\" height=\"9\" rx=\"4.5\" fill=\"url(#gStick)\"/><rect x=\"16\" y=\"44\" width=\"64\" height=\"9\" rx=\"4.5\" fill=\"url(#gStick)\"/><rect x=\"16\" y=\"58\" width=\"64\" height=\"9\" rx=\"4.5\" fill=\"url(#gStick)\"/></g><g fill=\"#FFF3D6\"><circle cx=\"30\" cy=\"34\" r=\"1.7\"/><circle cx=\"46\" cy=\"34\" r=\"1.7\"/><circle cx=\"62\" cy=\"34\" r=\"1.7\"/><circle cx=\"38\" cy=\"48\" r=\"1.7\"/><circle cx=\"56\" cy=\"48\" r=\"1.7\"/><circle cx=\"32\" cy=\"62\" r=\"1.7\"/><circle cx=\"50\" cy=\"62\" r=\"1.7\"/><circle cx=\"64\" cy=\"62\" r=\"1.7\"/></g></svg>"
+  }
+];
+
+  var CART_KEY = 'alsultan_app_cart_v1';
+  var DATA_KEY = 'alsultan_app_stammdaten_v1';
+  var HIST_KEY = 'alsultan_app_history_v1';
+  var LAST_KEY = 'alsultan_app_last_order';
+  var MAIL_TO = 'alszltanggesundesbacken@gmail.com';
+  var PHONE = '+49 355 49437421';
+  var FIELDS = ['firma','ansprechpartner','telefon','email','adresse','lieferadresse','rhythmus','lieferzeit','nachricht'];
+
+  var cart = {};   /* id -> qty */
+  var toast = document.getElementById('toast'), toastTimer;
+  function showToast(msg){
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toast.classList.remove('show'); }, 2600);
+  }
+  function escapeHtml(s){
+    return String(s).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+  function units(n){ return n + (n === 1 ? ' Einheit' : ' Einheiten'); }
+  function prodById(id){
+    for(var i = 0; i < PRODUCTS.length; i++){ if(PRODUCTS[i].id === id) return PRODUCTS[i]; }
+    return null;
+  }
+  function cartCount(){
+    var c = 0, t = 0;
+    for(var id in cart){ if(cart[id] > 0){ c++; t += cart[id]; } }
+    return {count: c, total: t};
+  }
+  function load(key, fallback){
+    try { return JSON.parse(localStorage.getItem(key)) || fallback; } catch(err){ return fallback; }
+  }
+  function save(key, val){
+    try { localStorage.setItem(key, JSON.stringify(val)); } catch(err){}
+  }
+
+  /* ---------- Ansichten ---------- */
+  var views = {sortiment: 'view-sortiment', warenkorb: 'view-warenkorb', bestellungen: 'view-bestellungen'};
+  var tabBtns = document.querySelectorAll('.tab-btn');
+  function switchView(name){
+    Object.keys(views).forEach(function(k){
+      document.getElementById(views[k]).classList.toggle('active', k === name);
+    });
+    tabBtns.forEach(function(b){ b.classList.toggle('active', b.dataset.view === name); });
+    if(name === 'bestellungen') renderHistory();
+    if(name === 'warenkorb') renderCart();
+    window.scrollTo({top: 0, behavior: 'smooth'});
+  }
+  tabBtns.forEach(function(b){ b.addEventListener('click', function(){ switchView(b.dataset.view); }); });
+  document.getElementById('logoHome').addEventListener('click', function(e){ e.preventDefault(); switchView('sortiment'); });
+
+  /* ---------- Katalog ---------- */
+  var catalogEl = document.getElementById('catalog');
+  var searchEl = document.getElementById('search');
+  function renderCatalog(){
+    var q = (searchEl.value || '').trim().toLowerCase();
+    catalogEl.innerHTML = '';
+    var lastCat = null, shown = 0;
+    PRODUCTS.forEach(function(p){
+      if(q && (p.name + ' ' + p.cat + ' ' + p.desc).toLowerCase().indexOf(q) === -1) return;
+      shown++;
+      if(p.cat !== lastCat){
+        lastCat = p.cat;
+        var t = document.createElement('h2');
+        t.className = 'cat-title';
+        t.textContent = p.cat;
+        catalogEl.appendChild(t);
+      }
+      var card = document.createElement('article');
+      card.className = 'card';
+      card.innerHTML = '<div class="p-art">' + p.svg + '</div>' +
+        '<h3>' + escapeHtml(p.name) + '</h3>' +
+        '<p>' + escapeHtml(p.desc) + '</p>' +
+        '<div class="stepper"><button type="button" data-step="minus" aria-label="weniger">−</button>' +
+        '<input class="qty" type="number" min="0" value="' + (cart[p.id] || 0) + '" inputmode="numeric" aria-label="Menge für ' + escapeHtml(p.name) + '">' +
+        '<button type="button" data-step="plus" aria-label="mehr">+</button></div>' +
+        '<span class="in-cart"></span>';
+      var input = card.querySelector('input');
+      card.querySelectorAll('[data-step]').forEach(function(btn){
+        btn.addEventListener('click', function(){
+          var v = parseInt(input.value || '0', 10) || 0;
+          v = btn.dataset.step === 'plus' ? v + 1 : Math.max(0, v - 1);
+          input.value = v;
+          setQty(p.id, v);
+        });
+      });
+      input.addEventListener('change', function(){
+        var v = Math.max(0, parseInt(input.value || '0', 10) || 0);
+        input.value = v;
+        setQty(p.id, v);
+      });
+      catalogEl.appendChild(card);
+    });
+    if(shown === 0){
+      catalogEl.innerHTML = '<p class="hint">Kein Produkt gefunden – bitte Suchbegriff ändern.</p>';
+    }
+  }
+  searchEl.addEventListener('input', renderCatalog);
+
+  function setQty(id, v){
+    if(v > 0){ cart[id] = v; } else { delete cart[id]; }
+    save(CART_KEY, cart);
+    renderBadges();
+    if(document.getElementById('view-sortiment').classList.contains('active')) {
+      renderCatalog();
+    } else {
+      renderCart();
+    }
+    var p = prodById(id);
+    if(p && v > 0) showToast(p.name + ' · ' + v + ' Stück im Warenkorb');
+  }
+  function renderBadges(){
+    var s = cartCount();
+    var badge = document.getElementById('cartBadge');
+    badge.textContent = s.total;
+    badge.classList.toggle('show', s.count > 0);
+  }
+
+  /* ---------- Warenkorb ---------- */
+  var cartItems = document.getElementById('cartItems');
+  var cartTotal = document.getElementById('cartTotal');
+  var miniCart = document.getElementById('miniCart');
+  function cartList(){
+    var list = [];
+    for(var id in cart){
+      var p = prodById(id);
+      if(p && cart[id] > 0) list.push({id: id, name: p.name, qty: cart[id]});
+    }
+    return list;
+  }
+  function renderCart(){
+    var items = cartList();
+    cartItems.innerHTML = '';
+    if(items.length === 0){
+      cartItems.innerHTML = '<div class="cart-empty">Ihr Warenkorb ist noch leer.<br />Wählen Sie Produkte im Sortiment aus.</div>';
+    } else {
+      items.forEach(function(i){
+        var row = document.createElement('div');
+        row.className = 'cart-item';
+        row.innerHTML = '<span class="nm">' + escapeHtml(i.name) + '</span>' +
+          '<input type="number" min="0" value="' + i.qty + '" data-id="' + i.id + '" aria-label="Menge für ' + escapeHtml(i.name) + '">' +
+          '<button class="rm" type="button" data-rm="' + i.id + '" aria-label="' + escapeHtml(i.name) + ' entfernen">×</button>';
+        cartItems.appendChild(row);
+      });
+    }
+    var s = cartCount();
+    cartTotal.textContent = units(s.total);
+    miniCart.innerHTML = items.length
+      ? '<ul style="padding-left:18px;font-size:.9rem">' + items.map(function(i){ return '<li>' + escapeHtml(i.name) + ' – <b>' + i.qty + ' Stück</b></li>'; }).join('') + '</ul><p style="margin-top:10px;font-weight:800">Gesamt: ' + units(s.total) + '</p>'
+      : '<p class="hint">Noch keine Produkte ausgewählt.</p>';
+  }
+  cartItems.addEventListener('input', function(e){
+    var id = e.target.dataset.id;
+    if(!id) return;
+    var v = Math.max(0, parseInt(e.target.value || '0', 10) || 0);
+    if(v > 0){ cart[id] = v; } else { delete cart[id]; }
+    save(CART_KEY, cart);
+    renderBadges();
+    var s = cartCount();
+    cartTotal.textContent = units(s.total);
+  });
+  cartItems.addEventListener('change', function(e){
+    if(e.target.dataset.id) renderCart();
+  });
+  cartItems.addEventListener('click', function(e){
+    var rm = e.target.closest('[data-rm]');
+    if(!rm) return;
+    delete cart[rm.dataset.rm];
+    save(CART_KEY, cart);
+    renderBadges();
+    renderCart();
+    showToast('Produkt entfernt');
+  });
+
+  /* ---------- Stammdaten ---------- */
+  var form = document.getElementById('orderForm');
+  var abweichend = document.getElementById('abweichend');
+  var lieferField = document.getElementById('lieferField');
+  var lieferInput = document.getElementById('lieferadresse');
+  abweichend.addEventListener('change', function(){
+    lieferField.style.display = abweichend.checked ? 'flex' : 'none';
+    lieferInput.required = abweichend.checked;
+    if(abweichend.checked){ lieferInput.focus(); } else { lieferInput.value = ''; }
+  });
+  function persistStammdaten(){
+    var data = {};
+    FIELDS.forEach(function(f){ data[f] = document.getElementById(f).value; });
+    data.abweichend = abweichend.checked;
+    save(DATA_KEY, data);
+  }
+  form.addEventListener('input', persistStammdaten);
+  function restoreStammdaten(){
+    var d = load(DATA_KEY, null);
+    if(!d) return;
+    FIELDS.forEach(function(f){ if(d[f]) document.getElementById(f).value = d[f]; });
+    if(d.abweichend){
+      abweichend.checked = true;
+      lieferField.style.display = 'flex';
+      lieferInput.required = true;
+    }
+  }
+
+  /* ---------- Versand ---------- */
+  var successBox = document.getElementById('successBox');
+  var submitBtn = document.getElementById('submitBtn');
+  function collectData(){
+    var items = cartList();
+    var f = form;
+    return {
+      firma: f.firma.value.trim(),
+      ansprechpartner: f.ansprechpartner.value.trim(),
+      telefon: f.telefon.value.trim(),
+      email: f.email.value.trim(),
+      adresse: f.adresse.value.trim(),
+      lieferadresse: abweichend.checked ? (lieferInput.value.trim() || '–') : f.adresse.value.trim(),
+      rhythmus: f.rhythmus.value,
+      lieferzeit: f.lieferzeit.value,
+      nachricht: f.nachricht.value.trim(),
+      items: items,
+      produkte: items.length ? items.map(function(i){ return '  - ' + i.name + ': ' + i.qty + ' Stück'; }).join('\n') : '  (keine Produkte)'
+    };
+  }
+  function orderText(d){
+    return 'Bestellung – ALSULTAN Bestell-App\n\n' +
+      'Betrieb: ' + d.firma + '\n' +
+      'Ansprechpartner: ' + d.ansprechpartner + '\n' +
+      'Telefon: ' + d.telefon + '\n' +
+      'E-Mail: ' + d.email + '\n' +
+      'Betriebsadresse: ' + d.adresse + '\n' +
+      'Lieferadresse: ' + d.lieferadresse + '\n' +
+      'Lieferrhythmus: ' + d.rhythmus + '\n' +
+      'Wunschlieferzeit: ' + d.lieferzeit + '\n\n' +
+      'Bestellte Produkte:\n' + d.produkte + '\n\n' +
+      (d.nachricht ? 'Nachricht:\n' + d.nachricht + '\n' : '');
+  }
+  function validateOrder(){
+    if(cartList().length === 0){
+      showToast('Bitte wählen Sie zuerst Produkte aus');
+      switchView('sortiment');
+      return false;
+    }
+    return form.reportValidity();
+  }
+  function summaryHtml(items){
+    if(!items || !items.length) return '';
+    var total = 0;
+    var lis = items.map(function(i){ total += i.qty; return '<li>' + escapeHtml(i.name) + ' – <b>' + i.qty + ' Stück</b></li>'; });
+    return '<ul>' + lis.join('') + '</ul><p style="margin-top:6px"><b>Gesamt: ' + units(total) + '</b></p>';
+  }
+  function showSuccess(title, text, items){
+    successBox.innerHTML = '<b>' + title + '</b>' + text + summaryHtml(items);
+    successBox.classList.add('show');
+    successBox.scrollIntoView({behavior: 'smooth', block: 'center'});
+  }
+  function pushHistory(d){
+    var hist = load(HIST_KEY, []);
+    hist.unshift({
+      date: new Date().toISOString(),
+      firma: d.firma,
+      ansprechpartner: d.ansprechpartner,
+      rhythmus: d.rhythmus,
+      lieferzeit: d.lieferzeit,
+      items: d.items
+    });
+    if(hist.length > 20) hist = hist.slice(0, 20);
+    save(HIST_KEY, hist);
+  }
+
+  form.addEventListener('submit', function(e){
+    if(!validateOrder()){ e.preventDefault(); return; }
+    var d = collectData();
+    var total = 0;
+    document.getElementById('fsProdukte').value = d.items.map(function(i){ total += i.qty; return i.name + ': ' + i.qty + ' Stück'; }).join('; ');
+    document.getElementById('fsGesamt').value = units(total);
+    document.getElementById('fsReplyto').value = d.email;
+    document.getElementById('fsSubject').value = 'Bestellung (App) – ' + d.firma + ' (' + d.ansprechpartner + ')';
+    if(location.protocol === 'http:' || location.protocol === 'https:'){
+      document.getElementById('fsNext').value = location.origin + location.pathname + '?bestellung=gesendet';
+    }
+    if(!abweichend.checked){ lieferInput.value = d.adresse; }
+    save(LAST_KEY, {name: d.ansprechpartner, firma: d.firma, email: d.email, items: d.items});
+    pushHistory(d);
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Ihre Bestellung wird gesendet …';
+  });
+
+  var mailtoBtn = document.getElementById('mailtoBtn');
+  mailtoBtn.addEventListener('click', function(){
+    if(!validateOrder()) return;
+    var d = collectData();
+    window.location.href = 'mailto:' + MAIL_TO + '?subject=' + encodeURIComponent('Bestellung (App) – ' + d.firma) + '&body=' + encodeURIComponent(orderText(d));
+    showSuccess('Fast fertig!', 'Ihr E-Mail-Programm wurde mit der Bestellung geöffnet. Bitte prüfen und senden Sie die E-Mail ab – erst dann ist die Bestellung bei uns eingegangen. Alternativ: <a href="tel:+4935549437421">' + PHONE + '</a>.', d.items);
+  });
+  var copyBtn = document.getElementById('copyBtn');
+  copyBtn.addEventListener('click', function(){
+    if(!validateOrder()) return;
+    var d = collectData();
+    var text = 'An: ' + MAIL_TO + '\n\n' + orderText(d);
+    function done(ok){
+      if(ok){
+        showSuccess('Bestellung kopiert!', 'Fügen Sie den Text in eine E-Mail an ' + MAIL_TO + ' ein und senden Sie sie ab.', d.items);
+        showToast('Bestellung kopiert');
+      } else {
+        showToast('Kopieren nicht möglich – bitte E-Mail-Programm nutzen');
+      }
+    }
+    if(navigator.clipboard && window.isSecureContext){
+      navigator.clipboard.writeText(text).then(function(){ done(true); }, function(){ done(false); });
+    } else {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed'; ta.style.top = '-1000px';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch(err){ ok = false; }
+      document.body.removeChild(ta);
+      done(ok);
+    }
+  });
+
+  /* ---------- Bestellverlauf ---------- */
+  var histEl = document.getElementById('history');
+  function fmtDate(iso){
+    try {
+      var d = new Date(iso);
+      return d.toLocaleDateString('de-DE', {day: '2-digit', month: '2-digit', year: 'numeric'}) + ', ' +
+             d.toLocaleTimeString('de-DE', {hour: '2-digit', minute: '2-digit'}) + ' Uhr';
+    } catch(err){ return iso; }
+  }
+  function renderHistory(){
+    var hist = load(HIST_KEY, []);
+    histEl.innerHTML = '';
+    if(hist.length === 0){
+      histEl.innerHTML = '<div class="hist-empty">Noch keine Bestellungen über die App gesendet. Sobald Sie eine Bestellung absenden, erscheint sie hier.</div>';
+      return;
+    }
+    hist.forEach(function(h){
+      var box = document.createElement('div');
+      box.className = 'hist-item';
+      var total = 0;
+      var lis = (h.items || []).map(function(i){ total += i.qty; return '<li>' + escapeHtml(i.name) + ': ' + i.qty + ' Stück</li>'; }).join('');
+      box.innerHTML = '<div class="h-top"><h3>' + escapeHtml(h.firma) + ' · ' + escapeHtml(h.rhythmus || '') + '</h3>' +
+        '<span class="h-date">' + escapeHtml(fmtDate(h.date)) + '</span></div>' +
+        '<ul>' + lis + '</ul>' +
+        '<p class="hint">Gesamt: ' + units(total) + (h.lieferzeit ? ' · Wunschlieferzeit: ' + escapeHtml(h.lieferzeit) : '') + '</p>' +
+        '<div class="actions" style="margin-top:10px"><button class="btn ghost" type="button" data-repeat="' + escapeHtml(JSON.stringify(h.items || [])) + '">Bestellung wiederholen</button></div>';
+      histEl.appendChild(box);
+    });
+  }
+  histEl.addEventListener('click', function(e){
+    var btn = e.target.closest('[data-repeat]');
+    if(!btn) return;
+    try {
+      var items = JSON.parse(btn.dataset.repeat);
+      cart = {};
+      items.forEach(function(i){ if(i && i.id && i.qty > 0) cart[i.id] = i.qty; });
+      save(CART_KEY, cart);
+      renderBadges();
+      switchView('warenkorb');
+      showToast('Bestellung in den Warenkorb übernommen');
+    } catch(err){}
+  });
+
+  /* ---------- Rückkehr nach dem Senden ---------- */
+  window.addEventListener('pageshow', function(e){
+    if(e.persisted){
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Bestellung absenden';
+    }
+  });
+  try {
+    var params = new URLSearchParams(location.search);
+    if(params.get('bestellung') === 'gesendet'){
+      var last = null;
+      try { last = JSON.parse(localStorage.getItem(LAST_KEY) || 'null'); } catch(err){}
+      localStorage.removeItem(LAST_KEY);
+      cart = {};
+      localStorage.removeItem(CART_KEY);
+      renderBadges();
+      switchView('bestellungen');
+      var title = last && last.name ? 'Vielen Dank, ' + escapeHtml(last.name) + '!' : 'Vielen Dank für Ihre Bestellung!';
+      var text = (last && last.firma ? 'Ihre Bestellung für <b>' + escapeHtml(last.firma) + '</b> ist bei ALSULTAN eingegangen. ' : 'Ihre Bestellung ist bei ALSULTAN eingegangen. ') +
+        'Sie erhalten eine Bestätigungs-E-Mail' + (last && last.email ? ' an <b>' + escapeHtml(last.email) + '</b>' : '') + ' und Ihr Angebot inklusive Preis innerhalb von 24 Stunden. ' +
+        'Bei Fragen: <a href="tel:+4935549437421">' + PHONE + '</a>.';
+      showToast(title);
+      var h = document.createElement('div');
+      h.className = 'success show';
+      h.setAttribute('role', 'status');
+      h.style.marginBottom = '20px';
+      h.innerHTML = '<b>' + title + '</b>' + text + summaryHtml(last && last.items ? last.items : []);
+      document.getElementById('view-bestellungen').prepend(h);
+      history.replaceState(null, '', location.pathname);
+    }
+  } catch(err){}
+
+  /* ---------- Init ---------- */
+  cart = load(CART_KEY, {});
+  restoreStammdaten();
+  renderBadges();
+  renderCatalog();
+  renderCart();
+})();
+</script>
+</body>
+</html>
