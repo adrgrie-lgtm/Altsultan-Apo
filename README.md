@@ -4,7 +4,7 @@ Schlanke Bestellapp auf Basis von HTML, CSS und Vanilla JavaScript. Kunden wähl
 Mengen, erzeugen einen kopierfertigen Bestelltext und können ihn kopieren oder per E-Mail-Programm
 öffnen. Es gibt kein Backend, keine Datenbank, keine Anmeldung, keine Zahlungen und keine Preise.
 
-Repository: https://github.com/adrgrie-lgtm/Altsultan-Apo
+Repository: https://github.com/adrgrie-lgtm/alsultan-Apo
 
 ## Lokal starten
 
