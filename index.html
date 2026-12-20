@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bestellapp – Al Sultan GmbH</title>
+  <meta name="description" content="Bestellapp der Al Sultan GmbH: Produkte und Mengen auswählen und eine kopierfertige Bestellung erzeugen.">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Zum Inhalt springen</a>
+
+  <header class="page-header">
+    <div class="wrap header-inner">
+      <p class="brand">Al Sultan GmbH <span>Bestellapp</span></p>
+    </div>
+  </header>
+
+  <main id="main" class="wrap">
+    <div class="intro">
+      <h1>Bestellung zusammenstellen</h1>
+      <p>Wählen Sie Produkte und Mengen. Danach erzeugen Sie einen Bestelltext, den Sie kopieren oder per E-Mail öffnen können. Alle Kontakt- und Lieferangaben sind optional.</p>
+    </div>
+
+    <div class="layout">
+      <form id="orderForm" class="card form-card" novalidate>
+        <div id="errorSummary" class="error-summary" role="alert" tabindex="-1" hidden></div>
+
+        <fieldset class="group">
+          <legend>Produkte und Mengen</legend>
+          <p class="hint" id="quantityHint">Bitte ganze Zahlen ab 0 eingeben. Der Standardwert ist 0.</p>
+
+          <div class="product-row product-row--head" aria-hidden="true">
+            <span>Produkt</span>
+            <span class="qty-head">Menge</span>
+          </div>
+
+          <div class="product-group" role="group" aria-labelledby="cat-brote">
+            <h2 class="category-title" id="cat-brote">Brote</h2>
+
+            <div class="product-row">
+              <div class="product-field">
+                <label for="qty-fladenbrot">Fladenbrot</label>
+                <p class="field-error" id="qty-fladenbrot-error" hidden></p>
+              </div>
+              <input class="quantity-input" type="number" id="qty-fladenbrot" name="qty_fladenbrot" data-product="Fladenbrot" value="0" min="0" step="1" inputmode="numeric" autocomplete="off" aria-describedby="quantityHint qty-fladenbrot-error">
+            </div>
+
+            <div class="product-row">
+              <div class="product-field">
+                <label for="qty-tanurbrot">Tanurbrot</label>
+                <p class="field-error" id="qty-tanurbrot-error" hidden></p>
+              </div>
+              <input class="quantity-input" type="number" id="qty-tanurbrot" name="qty_tanurbrot" data-product="Tanurbrot" value="0" min="0" step="1" inputmode="numeric" autocomplete="off" aria-describedby="quantityHint qty-tanurbrot-error">
+            </div>
+
+            <div class="product-row">
+              <div class="product-field">
+                <label for="qty-panierbrot">Panierbrot</label>
+                <p class="field-error" id="qty-panierbrot-error" hidden></p>
+              </div>
+              <input class="quantity-input" type="number" id="qty-panierbrot" name="qty_panierbrot" data-product="Panierbrot" value="0" min="0" step="1" inputmode="numeric" autocomplete="off" aria-describedby="quantityHint qty-panierbrot-error">
+            </div>
+
+            <div class="product-row">
+              <div class="product-field">
+                <label for="qty-mashrubrot">Mashrubrot (Sajjbrot)</label>
+                <p class="field-error" id="qty-mashrubrot-error" hidden></p>
+              </div>
+              <input class="quantity-input" type="number" id="qty-mashrubrot" name="qty_mashrubrot" data-product="Mashrubrot (Sajjbrot)" value="0" min="0" step="1" inputmode="numeric" autocomplete="off" aria-describedby="quantityHint qty-mashrubrot-error">
+            </div>
+          </div>
+
+          <div class="product-group" role="group" aria-labelledby="cat-broetchen">
+            <h2 class="category-title" id="cat-broetchen">Brötchen</h2>
+
+            <div class="product-row">
+              <div class="product-field">
+                <label for="qty-hamburgerbroetchen">Hamburgerbrötchen</label>
+                <p class="field-error" id="qty-hamburgerbroetchen-error" hidden></p>
+              </div>
+              <input class="quantity-input" type="number" id="qty-hamburgerbroetchen" name="qty_hamburgerbroetchen" data-product="Hamburgerbrötchen" value="0" min="0" step="1" inputmode="numeric" autocomplete="off" aria-describedby="quantityHint qty-hamburgerbroetchen-error">
+            </div>
+
+            <div class="product-row">
+              <div class="product-field">
+                <label for="qty-sandwichbroetchen">Sandwichbrötchen</label>
+                <p class="field-error" id="qty-sandwichbroetchen-error" hidden></p>
+              </div>
+              <input class="quantity-input" type="number" id="qty-sandwichbroetchen" name="qty_sandwichbroetchen" data-product="Sandwichbrötchen" value="0" min="0" step="1" inputmode="numeric" autocomplete="off" aria-describedby="quantityHint qty-sandwichbroetchen-error">
+            </div>
+
+            <div class="product-row">
+              <div class="product-field">
+                <label for="qty-broetchen-mix">Brötchen-Mix</label>
+                <p class="field-error" id="qty-broetchen-mix-error" hidden></p>
+              </div>
+              <input class="quantity-input" type="number" id="qty-broetchen-mix" name="qty_broetchen_mix" data-product="Brötchen-Mix" value="0" min="0" step="1" inputmode="numeric" autocomplete="off" aria-describedby="quantityHint qty-broetchen-mix-error">
+            </div>
+          </div>
+
+          <div class="product-group" role="group" aria-labelledby="cat-sonstiges">
+            <h2 class="category-title" id="cat-sonstiges">Süßes &amp; Sonstiges</h2>
+
+            <div class="product-row">
+              <div class="product-field">
+                <label for="qty-maruk-dattel">Maruk Dattel</label>
+                <p class="field-error" id="qty-maruk-dattel-error" hidden></p>
+              </div>
+              <input class="quantity-input" type="number" id="qty-maruk-dattel" name="qty_maruk_dattel" data-product="Maruk Dattel" value="0" min="0" step="1" inputmode="numeric" autocomplete="off" aria-describedby="quantityHint qty-maruk-dattel-error">
+            </div>
+
+            <div class="product-row">
+              <div class="product-field">
+                <label for="qty-maruk-kokos">Maruk Kokos</label>
+                <p class="field-error" id="qty-maruk-kokos-error" hidden></p>
+              </div>
+              <input class="quantity-input" type="number" id="qty-maruk-kokos" name="qty_maruk_kokos" data-product="Maruk Kokos" value="0" min="0" step="1" inputmode="numeric" autocomplete="off" aria-describedby="quantityHint qty-maruk-kokos-error">
+            </div>
+
+            <div class="product-row">
+              <div class="product-field">
+                <label for="qty-maruk-kaese">Maruk Käse</label>
+                <p class="field-error" id="qty-maruk-kaese-error" hidden></p>
+              </div>
+              <input class="quantity-input" type="number" id="qty-maruk-kaese" name="qty_maruk_kaese" data-product="Maruk Käse" value="0" min="0" step="1" inputmode="numeric" autocomplete="off" aria-describedby="quantityHint qty-maruk-kaese-error">
+            </div>
+
+            <div class="product-row">
+              <div class="product-field">
+                <label for="qty-sesamstangen">Sesamstangen</label>
+                <p class="field-error" id="qty-sesamstangen-error" hidden></p>
+              </div>
+              <input class="quantity-input" type="number" id="qty-sesamstangen" name="qty_sesamstangen" data-product="Sesamstangen" value="0" min="0" step="1" inputmode="numeric" autocomplete="off" aria-describedby="quantityHint qty-sesamstangen-error">
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset class="group">
+          <legend>Kundendaten <span class="optional">optional</span></legend>
+          <div class="field-grid">
+            <div class="field">
+              <label for="company">Betrieb</label>
+              <input type="text" id="company" name="company" autocomplete="organization" maxlength="200">
+            </div>
+            <div class="field">
+              <label for="contactName">Ansprechpartner</label>
+              <input type="text" id="contactName" name="contactName" autocomplete="name" maxlength="200">
+            </div>
+            <div class="field">
+              <label for="email">E-Mail</label>
+              <input type="email" id="email" name="email" autocomplete="email" maxlength="254" aria-describedby="email-error">
+              <p class="field-error" id="email-error" hidden></p>
+            </div>
+            <div class="field">
+              <label for="phone">Telefon</label>
+              <input type="tel" id="phone" name="phone" autocomplete="tel" maxlength="80">
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset class="group">
+          <legend>Lieferung <span class="optional">optional</span></legend>
+          <div class="field">
+            <label for="deliveryAddress">Lieferadresse</label>
+            <input type="text" id="deliveryAddress" name="deliveryAddress" autocomplete="street-address" maxlength="300">
+          </div>
+          <div class="field-grid">
+            <div class="field">
+              <label for="deliveryDate">Lieferdatum</label>
+              <input type="date" id="deliveryDate" name="deliveryDate" aria-describedby="deliveryDate-error">
+              <p class="field-error" id="deliveryDate-error" hidden></p>
+            </div>
+            <div class="field">
+              <label for="deliveryTime">Gewünschter Lieferzeitraum</label>
+              <input type="text" id="deliveryTime" name="deliveryTime" maxlength="120" placeholder="z. B. 08:00–10:00 Uhr">
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset class="group">
+          <legend>Bemerkungen <span class="optional">optional</span></legend>
+          <div class="field">
+            <label for="notes">Bemerkungen</label>
+            <textarea id="notes" name="notes" rows="4" maxlength="2000"></textarea>
+          </div>
+        </fieldset>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn--primary" id="generateButton">Bestellung erzeugen</button>
+          <p class="hint">Mindestens ein Produkt muss eine Menge größer als 0 haben.</p>
+        </div>
+      </form>
+
+      <section class="card result-card" aria-labelledby="resultTitle">
+        <div class="result-head">
+          <h2 id="resultTitle" tabindex="-1">Bestelltext</h2>
+          <span class="badge" id="resultBadge">Noch nicht erzeugt</span>
+        </div>
+
+        <pre id="orderOutput" class="output is-placeholder" tabindex="0" aria-labelledby="resultTitle">Noch kein Bestelltext erzeugt.
+
+Wählen Sie Produkte und Mengen aus und klicken Sie auf „Bestellung erzeugen“.</pre>
+
+        <p id="resultStatus" class="status" role="status" aria-live="polite"></p>
+
+        <div class="result-actions">
+          <button type="button" class="btn" id="copyButton" disabled>Text kopieren</button>
+          <a class="btn" id="emailButton" aria-disabled="true" tabindex="-1">E-Mail öffnen</a>
+        </div>
+
+        <p class="hint result-hint">Die E-Mail wird in Ihrem E-Mail-Programm geöffnet und nicht automatisch versendet. Bitte prüfen und senden Sie sie dort selbst.</p>
+
+        <noscript>
+          <p class="noscript">Bitte aktivieren Sie JavaScript, damit die Bestellung erzeugt werden kann.</p>
+        </noscript>
+      </section>
+    </div>
+  </main>
+
+  <footer class="page-footer">
+    <div class="wrap">
+      <p>Al Sultan GmbH · Am Technologiepark 1 · 03099 Kolkwitz</p>
+    </div>
+  </footer>
+</body>
+</html>
